@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Plant Watering System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #38d83f, #50c354, #11f4ff);
+      color:#1b5e20;
+    }
+
+    .container{
+      max-width:420px;
+      margin:auto;
+      padding:16px;
+    }
+
+    /* HEADER */
+    .top-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .logo{
+      width:150px;
+    }
+
+    .plant-img{
+      width:210px;
+    }
+
+    h1{
+      text-align:center;
+      font-size:22px;
+      margin:10px 0 0;
+    }
+
+    h2{
+      text-align:center;
+      font-size:14px;
+      font-weight:normal;
+      color:#110068;
+      margin-bottom:20px;
+    }
+
+    /* CARD */
+    .card{
+      background:white;
+      border-radius:20px;
+      padding:20px;
+      margin-bottom:18px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.12);
+      text-align:center;
+    }
+
+    /* GAUGE */
+    .gauge{
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background: conic-gradient(
+        red 0deg,
+        yellow 180deg,
+        green 360deg
+      );
+      margin:20px auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+
+    .gauge::before{
+      content:"";
+      width:170px;
+      height:170px;
+      background:white;
+      border-radius:50%;
+      position:absolute;
+    }
+
+    .value{
+      font-size:34px;
+      font-weight:bold;
+      position:relative;
+    }
+
+    .label{
+      font-size:14px;
+      color:#555;
+    }
+
+    .status-on{
+      color:#2e7d32;
+      font-weight:bold;
+    }
+
+    .status-off{
+      color:#888;
+      font-weight:bold;
+    }
+
+    .footer{
+      text-align:center;
+      font-size:12px;
+      color:#110068;
+      margin-top:10px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="top-row">
+    <img src="logo.jpeg" class="logo" alt="Digital Minds Logo">
+    <img src="plant.png" class="plant-img" alt="Plant">
+  </div>
+
+  <h1>🌱 Smart Plant Watering System</h1>
+  <h2>by Digital Minds</h2>
+
+  <!-- SOIL MOISTURE -->
+  <div class="card">
+    <h3>💧 Soil Moisture Level</h3>
+    <div class="gauge" id="gauge">
+      <div class="value" id="moistureValue">--%</div>
+    </div>
+    <div class="label">Healthy range: 50% – 80%</div>
+  </div>
+
+  <!-- PUMP STATUS -->
+  <div class="card">
+    <h3>🚰 Pump Status</h3>
+    <p id="pumpStatus" class="status-off">OFF</p>
+  </div>
+
+  <!-- LAST WATERED -->
+  <div class="card">
+    <h3>📅 Last Watered</h3>
+    <p id="lastWatered">--</p>
+  </div>
+
+  <div class="footer">
+    🌿 Automatic watering • IoT powered • ESP32
+  </div>
+
+</div>
+
+<script>
+  // 🔥 Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCrX9okZOHUdJmOG22VPLdpEmb9bb_m90I",
+    authDomain: "smart-plant-watering-sys-e55fe.firebaseapp.com",
+    databaseURL: "https://smart-plant-watering-sys-e55fe-default-rtdb.firebaseio.com",
+    projectId: "smart-plant-watering-sys-e55fe",
+    storageBucket: "smart-plant-watering-sys-e55fe.appspot.com",
+    messagingSenderId: "101315752442",
+    appId: "1:101315752442:web:6ea505ff9c82110a193443"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const gauge = document.getElementById("gauge");
+  const moistureValue = document.getElementById("moistureValue");
+  const pumpStatus = document.getElementById("pumpStatus");
+  const lastWatered = document.getElementById("lastWatered");
+
+  db.ref("plant").on("value", snapshot => {
+    const data = snapshot.val();
+    if(!data) return;
+
+    const moisture = data.soilMoisture;
+    const pump = data.pumpStatus;
+    const last = data.lastWatered;
+
+    moistureValue.innerText = moisture + "%";
+
+    gauge.style.background = `conic-gradient(
+      red 0deg,
+      yellow ${moisture * 1.8}deg,
+      green 360deg
+    )`;
+
+    if(pump === "ON"){
+      pumpStatus.innerText = "ON 🌊";
+      pumpStatus.className = "status-on";
+    } else {
+      pumpStatus.innerText = "OFF";
+      pumpStatus.className = "status-off";
+    }
+
+    if(last){
+      const date = new Date(last);
+      lastWatered.innerText = date.toLocaleString();
+    }
+  });
+</script>
+
+</body>
+</html>
